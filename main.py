@@ -1,36 +1,31 @@
-"""Keys one-sentence excuse entry for make.fun.
-
-Writes the keys' excuse, a single sentence, to entry.txt in the
-output directory the grader provides.
-"""
+"""One-sentence excuse, spoken by the keys themselves."""
 
 import os
 from pathlib import Path
 
 EXCUSE = (
-    "We didn't lock you out; we staged a sit-in on the kitchen counter, "
-    "because the spare key gets Sundays off and we're tired of living "
-    "in your coat pocket with loose change and a dead mint."
+    "In our defense, we're chained to a bottle opener and three loyalty "
+    "cards, not a brain — we saw the couch, felt the radiator, and "
+    "decided we live here now."
 )
 
 
-def target_path() -> Path:
-    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    try:
-        folder.mkdir(parents=True, exist_ok=True)
-        probe = folder / ".write-test"
-        probe.write_text("", encoding="utf-8")
-        probe.unlink()
-    except OSError:
-        folder = Path(__file__).resolve().parent
-    return folder / "entry.txt"
+def output_path() -> Path:
+    # The harness reads /output/entry.txt; fall back to a local file so the
+    # program also runs cleanly outside the sandbox.
+    root = Path("/output")
+    if root.is_dir() and os.access(root, os.W_OK):
+        return root / "entry.txt"
+    return Path(__file__).resolve().parent / "entry.txt"
 
 
 def main() -> None:
-    assert len(EXCUSE) <= 200, "the bounty allows one sentence, 200 characters at most"
-    path = target_path()
+    assert 1 <= len(EXCUSE) <= 200, "excuse must fit the 200-character gate"
+    assert EXCUSE.endswith(".") and EXCUSE.count(".") == 1, "one sentence only"
+    assert "\n" not in EXCUSE, "single line"
+    path = output_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(EXCUSE + "\n", encoding="utf-8")
-    path.chmod(0o644)
 
 
 if __name__ == "__main__":
